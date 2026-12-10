@@ -12,8 +12,8 @@ ShowPostNavLinks: false
 <a class="friend-card" href="https://github.com/b0xwood" target="_blank" rel="noopener">
   <img src="/avatar.jpg" alt="Boxwood">
   <div class="friend-info">
-    <div class="friend-name">Boxwood（示例）</div>
-    <div class="friend-desc">这里写对方博客的一句话简介</div>
+    <div class="friend-name">Boxwood</div>
+    <div class="friend-desc">黄杨木是黄杨木领域的黄杨木大神</div>
   </div>
 </a>
 <a class="friend-card" href="https://gohugo.io/" target="_blank" rel="noopener">
@@ -32,10 +32,10 @@ ShowPostNavLinks: false
   </div>
 </a>
 <a class="friend-card" href="https://1213722170.github.io/blog/" target="_blank" rel="noopener">
-  <img src="https://github.com/1213722170.png" alt="steam有货的群友">
+  <img src="https://github.com/1213722170.png" alt="刘澈">
   <div class="friend-info">
-    <div class="friend-name">steam有货的群友</div>
-    <div class="friend-desc">这次有货了</div>
+    <div class="friend-name">刘澈</div>
+    <div class="friend-desc">steam这次有货了</div>
   </div>
 </a>
 <a class="friend-card" href="https://endercrysta2.xyz" target="_blank" rel="noopener">
