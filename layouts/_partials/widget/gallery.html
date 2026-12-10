@@ -1,0 +1,131 @@
+{{- $photos := slice -}}
+{{- if os.FileExists "static/photos" -}}
+  {{- range os.ReadDir "static/photos" -}}
+    {{- if not .IsDir -}}
+      {{- $ext := lower (path.Ext .Name) -}}
+      {{- if in (slice ".jpg" ".jpeg" ".png" ".webp" ".gif") $ext -}}
+        {{- $title := strings.TrimSuffix (path.Ext .Name) .Name -}}
+        {{- $photos = $photos | append (dict "src" (printf "/photos/%s" .Name | relURL) "title" $title) -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- if gt (len $photos) 0 -}}
+{{- $repeat := 1 -}}
+{{- if eq (len $photos) 1 -}}{{- $repeat = 4 -}}
+{{- else if le (len $photos) 3 -}}{{- $repeat = 2 -}}
+{{- end -}}
+{{- $duration := mul (mul (len $photos) $repeat) 9 -}}
+{{- if lt $duration 24 -}}{{- $duration = 24 -}}{{- end -}}
+
+<section class="widget photo-gallery-widget">
+  <div class="widget-icon">
+    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+      <path d="M5 7h1a2 2 0 0 0 2 -2a1 1 0 0 1 1 -1h6a1 1 0 0 1 1 1a2 2 0 0 0 2 2h1a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2"/>
+      <path d="M9 13a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"/>
+    </svg>
+  </div>
+  <h2 class="widget-title section-title">filming</h2>
+
+  <div class="pg-viewport">
+    <div class="pg-track" style="--pg-duration: {{ $duration }}s;">
+      {{- range seq 2 -}}
+      <div class="pg-group">
+        {{- range seq $repeat -}}
+          {{- range $idx, $p := $photos -}}
+          <div class="pg-item" data-src="{{ $p.src }}" data-title="{{ $p.title }}">
+            <div class="pg-film-meta">
+              <span>35MM · FILM</span>
+              <span>{{ printf "%02dA" (add $idx 1) }}</span>
+            </div>
+            <div class="pg-photo-frame">
+              <img src="{{ $p.src }}" alt="{{ $p.title }}" loading="lazy" />
+              <span class="pg-caption">{{ $p.title }}</span>
+            </div>
+          </div>
+          {{- end -}}
+        {{- end -}}
+      </div>
+      {{- end -}}
+    </div>
+  </div>
+</section>
+
+<script>
+(function () {
+  if (window.__pgInit) return;
+  window.__pgInit = true;
+
+  var preview = document.createElement('div');
+  preview.id = 'pg-float-preview';
+  preview.innerHTML = '<div class="pg-float-bar"><span>● 35MM PREVIEW</span><span>FILM</span></div><img alt="" /><div class="pg-float-title"></div>';
+  document.body.appendChild(preview);
+
+  var previewImg = preview.querySelector('img');
+  var previewTitle = preview.querySelector('.pg-float-title');
+  var activeItem = null;
+
+  var lightbox = document.createElement('div');
+  lightbox.id = 'pg-lightbox';
+  lightbox.innerHTML = '<div class="pg-lb-inner"><img alt="" /><div class="pg-lb-title"></div></div>';
+  document.body.appendChild(lightbox);
+
+  var lbImg = lightbox.querySelector('img');
+  var lbTitle = lightbox.querySelector('.pg-lb-title');
+
+  function positionPreview(item) {
+    if (!item || window.innerWidth < 1024) return;
+    var rect = item.getBoundingClientRect();
+    var rightOffset = Math.max(16, window.innerWidth - rect.left + 18);
+    preview.style.right = rightOffset + 'px';
+    var h = preview.offsetHeight || 300;
+    var top = rect.top + rect.height / 2 - h / 2;
+    top = Math.max(16, Math.min(window.innerHeight - h - 16, top));
+    preview.style.top = top + 'px';
+  }
+
+  previewImg.addEventListener('load', function () {
+    if (activeItem) positionPreview(activeItem);
+  });
+
+  document.addEventListener('mouseover', function (e) {
+    var item = e.target.closest('.pg-item');
+    if (!item || item === activeItem) return;
+    activeItem = item;
+    if (window.innerWidth < 1024) return;
+    previewImg.src = item.dataset.src;
+    previewTitle.textContent = item.dataset.title || '';
+    positionPreview(item);
+    preview.classList.add('show');
+  });
+
+  document.addEventListener('mouseout', function (e) {
+    var item = e.target.closest('.pg-item');
+    if (!item) return;
+    if (e.relatedTarget && item.contains(e.relatedTarget)) return;
+    activeItem = null;
+    preview.classList.remove('show');
+  });
+
+  document.addEventListener('click', function (e) {
+    var item = e.target.closest('.pg-item');
+    if (item) {
+      preview.classList.remove('show');
+      lbImg.src = item.dataset.src;
+      lbTitle.textContent = item.dataset.title || '';
+      lightbox.classList.add('show');
+      return;
+    }
+    if (e.target === lightbox || e.target.closest('#pg-lightbox')) {
+      lightbox.classList.remove('show');
+    }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') lightbox.classList.remove('show');
+  });
+})();
+</script>
+{{- end -}}

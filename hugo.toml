@@ -1,45 +1,86 @@
 baseURL = "https://boxwood-blog.pages.dev/"
-locale = "zh-cn"
+languageCode = "zh-cn"
+DefaultContentLanguage = "zh-cn"
+hasCJKLanguage = true
 title = "Boxwood 的博客"
-theme = "PaperMod"
+theme = "hugo-theme-stack"
 
-# 顶部导航栏
+[pagination]
+  pagerSize = 5
+
+[outputs]
+  home = ["HTML", "RSS", "JSON"]
+
+[markup.goldmark.renderer]
+  unsafe = true
+
+[params]
+  mainSections = ["posts", "post"]
+  featuredImageField = "image"
+  rssFullContent = true
+
+[params.sidebar]
+    emoji = "🩵"
+    subtitle = "自我记录，复盘和作品集展示"
+    avatar = "/avatar.jpg"
+
+  [params.colorScheme]
+    toggle = true
+    default = "auto"
+
+  [params.article]
+    headingAnchor = true
+    toc = true
+
+  # 右侧边栏小挂件（搜索框 + 归档 + 标签云）
+  [[params.widgets.homepage]]
+    type = "search"
+
+  [[params.widgets.homepage]]
+    type = "archives"
+    [params.widgets.homepage.params]
+      limit = 5
+[[params.widgets.page]]
+    type = "toc"
+
 [[menu.main]]
-  name = "文章"
-  url = "/posts/"
-  weight = 10
+  identifier = "home"
+  name = "主页"
+  url = "/"
+  weight = 1
+  [menu.main.params]
+    icon = "home"
 
-# 个人主页模式（头像 + 简介 + 快捷按钮）
-[params.profileMode]
-  enabled = true
-  title = "Hi，我是 Boxwood"
-  subtitle = "个人学习，复盘和放置作品集"
-  imageUrl = "/avatar.jpg"
-  imageTitle = "我的头像"
-  imageWidth = 150
-  imageHeight = 150
-
-  [[params.profileMode.buttons]]
-    name = "浏览文章"
-    url = "/posts"
-
-# 社交图标（不需要的可以整段删掉）
-[[params.socialIcons]]
-  name = "github"
-  url = "https://github.com/b0xwood"
-# 顶部导航栏新增“友链”入口
 [[menu.main]]
+  identifier = "archives"
+  name = "归档"
+  url = "/archives/"
+  weight = 2
+  [menu.main.params]
+    icon = "archives"
+
+[[menu.main]]
+  identifier = "links"
   name = "友链"
   url = "/links/"
-  weight = 20
+  weight = 3
+  [menu.main.params]
+    icon = "link"
 
-# （可选）在个人主页按钮区也加一个“友链”按钮
-[[params.profileMode.buttons]]
-  name = "友链"
-  url = "/links"
+[[menu.main]]
+  identifier = "search"
+  name = "搜索"
+  url = "/search/"
+  weight = 4
+  [menu.main.params]
+    icon = "search"
 
-# 允许在 Markdown 页面里写友链卡片的 HTML 代码
-[markup]
-  [markup.goldmark]
-    [markup.goldmark.renderer]
-      unsafe = true
+[[menu.social]]
+  identifier = "github"
+  name = "GitHub"
+  url = "https://github.com/b0xwood"
+  [menu.social.params]
+    icon = "brand-github"
+
+[[params.widgets.homepage]]
+  type = "gallery"
