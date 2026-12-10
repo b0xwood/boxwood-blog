@@ -1,0 +1,129 @@
+/* =========================================
+   淡雅流光主题：深蓝 × 青蓝 × 渐变绿
+   ========================================= */
+
+/* 1. 浅色模式配色 */
+:root {
+    --theme: #f4f9fa;                 /* 基础底色：极浅青白 */
+    --entry: rgba(255, 255, 255, 0.82); /* 卡片背景：微透磨砂白 */
+    --primary: #0f2942;               /* 主文字：沉稳深蓝 */
+    --secondary: #48697c;             /* 副文字：灰调青蓝 */
+    --tertiary: #d8ecee;              /* 边框/分割线：淡青色 */
+    --content: #1a364d;               /* 正文文字：深海蓝 */
+    --border: rgba(42, 157, 143, 0.16);
+}
+
+/* 浅色模式背景流光（极淡的青蓝与渐变绿光晕） */
+body {
+    background-color: var(--theme);
+    background-image:
+        radial-gradient(circle at 12% 10%, rgba(114, 214, 201, 0.22) 0%, transparent 42%),
+        radial-gradient(circle at 88% 18%, rgba(56, 163, 165, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 50% 90%, rgba(163, 230, 205, 0.18) 0%, transparent 50%);
+    background-attachment: fixed;
+}
+
+/* 2. 深色模式配色（深海极光感） */
+.dark {
+    --theme: #0b192c;                 /* 深邃夜海蓝 */
+    --entry: rgba(18, 38, 63, 0.78);  /* 深蓝半透明卡片 */
+    --primary: #e6f4f6;               /* 冰白青主文字 */
+    --secondary: #90b4c5;             /* 浅青灰副文字 */
+    --tertiary: #1c3a57;
+    --content: #d4e8ee;
+    --border: rgba(82, 183, 136, 0.22);
+}
+
+.dark body {
+    background-color: var(--theme);
+    background-image:
+        radial-gradient(circle at 15% 12%, rgba(42, 157, 143, 0.20) 0%, transparent 45%),
+        radial-gradient(circle at 85% 20%, rgba(27, 73, 101, 0.35) 0%, transparent 50%),
+        radial-gradient(circle at 50% 90%, rgba(82, 183, 136, 0.14) 0%, transparent 48%);
+    background-attachment: fixed;
+}
+
+/* 3. 个人主页标题：青蓝到渐变绿的流动光感 */
+.profile .profile_inner h1 {
+    background: linear-gradient(120deg, #0f2942 0%, #1d6f8a 45%, #2a9d8f 75%, #52b788 100%);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: flowLight 8s ease-in-out infinite alternate;
+}
+
+.dark .profile .profile_inner h1 {
+    background: linear-gradient(120deg, #90e0ef 0%, #48cae4 45%, #52b788 100%);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+@keyframes flowLight {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 100% 50%; }
+}
+
+/* 4. 头像柔光边框 */
+.profile img {
+    border: 3px solid rgba(255, 255, 255, 0.85);
+    box-shadow: 0 8px 28px rgba(42, 157, 143, 0.22);
+    transition: transform 0.35s ease, box-shadow 0.35s ease;
+}
+
+.profile img:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 34px rgba(56, 163, 165, 0.34);
+}
+
+/* 5. 主页按钮：深蓝→青蓝→渐变绿 */
+.button {
+    background: linear-gradient(135deg, #16425b 0%, #2a9d8f 65%, #52b788 100%);
+    background-size: 160% auto;
+    color: #ffffff !important;
+    border: none;
+    border-radius: 10px;
+    box-shadow: 0 4px 14px rgba(42, 157, 143, 0.25);
+    transition: all 0.3s ease;
+}
+
+.button:hover {
+    background-position: right center;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(42, 157, 143, 0.38);
+}
+
+/* 6. 文章卡片与毛玻璃质感 */
+.post-entry {
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.post-entry:hover {
+    transform: translateY(-3px);
+    border-color: rgba(42, 157, 143, 0.45);
+    box-shadow: 0 10px 26px rgba(22, 66, 91, 0.08);
+}
+
+/* 7. 正文链接与导航高亮 */
+.post-content a {
+    color: #1d6f8a;
+    box-shadow: 0 1px 0 rgba(42, 157, 143, 0.45);
+    transition: color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.post-content a:hover {
+    color: #2a9d8f;
+    box-shadow: 0 2px 0 #52b788;
+}
+
+.dark .post-content a {
+    color: #64dfdf;
+}
+
+.nav a:hover {
+    color: #2a9d8f;
+}

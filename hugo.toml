@@ -2,3 +2,28 @@ baseURL = "https://boxwood-blog.pages.dev/"
 locale = "zh-cn"
 title = "Boxwood 的博客"
 theme = "PaperMod"
+
+# 顶部导航栏
+[[menu.main]]
+  name = "文章"
+  url = "/posts/"
+  weight = 10
+
+# 个人主页模式（头像 + 简介 + 快捷按钮）
+[params.profileMode]
+  enabled = true
+  title = "Hi，我是 Boxwood"
+  subtitle = "个人学习，复盘和放置作品集"
+  imageUrl = "/avatar.jpg"
+  imageTitle = "我的头像"
+  imageWidth = 150
+  imageHeight = 150
+
+  [[params.profileMode.buttons]]
+    name = "浏览文章"
+    url = "/posts"
+
+# 社交图标（不需要的可以整段删掉）
+[[params.socialIcons]]
+  name = "github"
+  url = "https://github.com/b0xwood"
