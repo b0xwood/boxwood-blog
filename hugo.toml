@@ -27,3 +27,19 @@ theme = "PaperMod"
 [[params.socialIcons]]
   name = "github"
   url = "https://github.com/b0xwood"
+# 顶部导航栏新增“友链”入口
+[[menu.main]]
+  name = "友链"
+  url = "/links/"
+  weight = 20
+
+# （可选）在个人主页按钮区也加一个“友链”按钮
+[[params.profileMode.buttons]]
+  name = "友链"
+  url = "/links"
+
+# 允许在 Markdown 页面里写友链卡片的 HTML 代码
+[markup]
+  [markup.goldmark]
+    [markup.goldmark.renderer]
+      unsafe = true
