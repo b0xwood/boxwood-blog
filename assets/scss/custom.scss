@@ -596,3 +596,18 @@
     }
 }
 /* === RESPONSIVE-SCREEN-END === */
+
+/* === IMG-CAPTION-START === */
+.article-content figure {
+    margin: 1.5em 0;
+    text-align: center;
+}
+
+.article-content figure figcaption {
+    margin-top: 8px;
+    font-size: 1.35rem;
+    color: var(--card-text-color-secondary);
+    text-align: center;
+    line-height: 1.5;
+}
+/* === IMG-CAPTION-END === */
