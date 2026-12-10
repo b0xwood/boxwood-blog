@@ -24,3 +24,24 @@ ShowPostNavLinks: false
   </div>
 </a>
 </div>
+<a class="friend-card" href="https://blog.linstar.cn" target="_blank" rel="noopener">
+  <img src="https://blog.linstar.cn/favicon.ico" alt="Linstar">
+  <div class="friend-info">
+    <div class="friend-name">Linstar 的博客</div>
+    <div class="friend-desc">MC领域大神</div>
+  </div>
+</a>
+<a class="friend-card" href="https://1213722170.github.io/blog/" target="_blank" rel="noopener">
+  <img src="https://github.com/1213722170.png" alt="steam有货的群友">
+  <div class="friend-info">
+    <div class="friend-name">steam有货的群友</div>
+    <div class="friend-desc">这次有货了</div>
+  </div>
+</a>
+<a class="friend-card" href="https://endercrysta2.xyz" target="_blank" rel="noopener">
+  <img src="https://endercrysta2.xyz/favicon.ico" alt="EnderCrysta2">
+  <div class="friend-info">
+    <div class="friend-name">EnderCrysta2</div>
+    <div class="friend-desc">uuz</div>
+  </div>
+</a>
