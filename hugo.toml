@@ -1,5 +1,5 @@
 baseURL = "https://boxwood-blog.pages.dev/"
-languageCode = "zh-cn"
+locale = "zh-cn"
 DefaultContentLanguage = "zh-cn"
 hasCJKLanguage = true
 title = "Boxwood 的博客"
@@ -9,7 +9,7 @@ theme = "hugo-theme-stack"
   pagerSize = 5
 
 [outputs]
-  home = ["HTML", "RSS", "JSON"]
+  home = ["HTML", "RSS"]
 
 [markup.goldmark.renderer]
   unsafe = true
@@ -60,10 +60,18 @@ theme = "hugo-theme-stack"
     icon = "archives"
 
 [[menu.main]]
+  identifier = "wall"
+  name = "格子墙"
+  url = "/wall/"
+  weight = 3
+  [menu.main.params]
+    icon = "wall"
+
+[[menu.main]]
   identifier = "links"
   name = "友链"
   url = "/links/"
-  weight = 3
+  weight = 4
   [menu.main.params]
     icon = "link"
 
@@ -71,7 +79,7 @@ theme = "hugo-theme-stack"
   identifier = "search"
   name = "搜索"
   url = "/search/"
-  weight = 4
+  weight = 5
   [menu.main.params]
     icon = "search"
 
