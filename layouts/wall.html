@@ -5,7 +5,7 @@
 {{ define "body-class" }}wall-page{{ end }}
 {{ define "main" }}
   {{ $records := os.ReadFile "data/wall.json" | transform.Unmarshal (dict "format" "json") }}
-  <section class="diary" aria-labelledby="wall-title" data-records="{{ $records.entries | jsonify }}">
+  <section class="diary" aria-labelledby="wall-title" data-presets="{{ (os.ReadFile "data/wallpresets.json" | transform.Unmarshal (dict "format" "json")) | jsonify }}" data-look="{{ $records.look | default (dict) | jsonify }}" data-records="{{ $records.entries | jsonify }}">
     <header class="intro">
       <div><h1 id="wall-title">格子墙</h1><p>看过的电影，读过的书。</p></div>
       <div class="years">

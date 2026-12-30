@@ -50,7 +50,6 @@ function Save-WallItem([datetime]$Date,[string]$Kind,[string]$Title,[string]$Rev
     if (!$Title -or $Title.Length -gt 150 -or $Review.Length -gt 500 -or $Kind -notin 'movie','horror','book') {
         throw '请检查类型、片名或书名（最多 150 字）和短评（最多 500 字）。'
     }
-    if ((Test-WallRepo) -gt 0) { throw '上次记录还没有上传，请先点「重试上传」。' }
     $data = Read-Wall
     $key = $Date.ToString('yyyy-MM-dd')
     $same = @($data.entries | Where-Object {
@@ -64,6 +63,11 @@ function Save-WallItem([datetime]$Date,[string]$Kind,[string]$Title,[string]$Rev
     } else {
         $data.entries += [pscustomobject][ordered]@{date=$key;type=$Kind;title=$Title;review=$Review}
     }
+    Write-Wall $data $key
+}
+function Write-Wall($data,$key) {
+    $null = Test-WallRepo
+    $data | Add-Member -Force -NotePropertyName look -NotePropertyValue (Get-WallLook)
     $json = ConvertTo-Json -InputObject $data -Depth 6
     if (($json | ConvertFrom-Json).entries.Count -ne $data.entries.Count) { throw '记录校验未通过，已停止写入。' }
     $tmp = Join-Path $root ('.git\wall-' + [guid]::NewGuid() + '.tmp')
@@ -76,7 +80,7 @@ function Save-WallItem([datetime]$Date,[string]$Kind,[string]$Title,[string]$Rev
         [IO.File]::Copy($previous,$file,$true)
         throw
     }
-    try { Send-Wall } catch { throw "本地已保存。稍后点「重试上传」。$($_.Exception.Message)" }
+    try { Send-Wall } catch { throw "本地已保存。稍后点「一键上传待发内容」。$($_.Exception.Message)" }
     return $true
 }
 
@@ -90,7 +94,7 @@ $form.AutoScaleMode = 'Dpi'
 $form.AutoScaleDimensions = [Drawing.SizeF]::new(96,96)
 $form.FormBorderStyle = 'FixedDialog'
 $form.MaximizeBox = $false
-$form.ClientSize = [Drawing.Size]::new(484,516)
+$form.ClientSize = [Drawing.Size]::new(820,516)
 $form.BackColor = 'White'
 $form.ForeColor = [Drawing.ColorTranslator]::FromHtml('#24445A')
 $form.Font = [Drawing.Font]::new('Microsoft YaHei UI',10)
@@ -123,21 +127,22 @@ $reviewBox.Multiline = $true
 $reviewBox.ScrollBars = 'Vertical'
 $reviewBox.MaxLength = 500
 $consent = New-WallControl CheckBox '已看完 / 读完，允许公开标题和短评' 30 344 425 28
-$save = New-WallControl Button '保存并发布' 30 391 228 42
+$save = New-WallControl Button '保存记录和外观并发布' 30 391 228 42
 $save.FlatStyle = 'Flat'
 $save.ForeColor = 'White'
 $save.BackColor = [Drawing.ColorTranslator]::FromHtml('#087CA5')
-$retry = New-WallControl Button '重试上传' 277 391 177 42
+$retry = New-WallControl Button '一键上传待发内容' 277 391 177 42
 $retry.FlatStyle = 'Flat'
 $status = New-WallControl Label '每次记一部电影或一本书，可补记往日。' 26 452 435 56
 $status.ForeColor = [Drawing.ColorTranslator]::FromHtml('#506C7D')
 if ($today -lt $start) {
-    $status.Text = '从 2027 年 1 月 1 日起开放记录。现在可以预览这个窗口。'
+    $status.Text = '从 2027 年 1 月 1 日起开放记录。现在可单独发布外观。'
     $save.Enabled = $false
-    $retry.Enabled = $false
+
 }
 function Set-WallBusy([bool]$Busy) {
-    $save.Enabled = !$Busy
+    $save.Enabled = !$Busy -and $today -ge $start
+    $publish.Enabled = !$Busy
     $retry.Enabled = !$Busy
     $form.UseWaitCursor = $Busy
     if ($Busy) { $status.Text = '正在同步到 GitHub…' }
@@ -162,15 +167,83 @@ $retry.Add_Click({
         Set-WallBusy $true
         if ((Test-WallRepo) -gt 0) {
             Send-Wall
-            $status.Text = '上次保存的记录已推送。等待博客自动部署。'
+            $status.Text = '本地更改已推送。等待博客自动部署。'
         } else { $status.Text = '没有待上传的记录。' }
     } catch { $status.Text = $_.Exception.Message }
     finally { Set-WallBusy $false }
 })
+$presets = Get-Content (Join-Path $root 'data/wallpresets.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+$look = (Read-Wall).look
+$null = New-WallControl Label '整面墙的外观' 495 28 310 30
+function New-WallChoice($label,$items,$value,$y) {
+    $null = New-WallControl Label $label 495 ($y+4) 76 28
+    $box = New-WallControl ComboBox '' 574 $y 213 30
+    $box.DropDownStyle = 'DropDownList'
+    foreach ($item in $items) { [void]$box.Items.Add($item.name) }
+    $box.SelectedIndex = [Math]::Max(0,$box.Items.IndexOf([string]$value))
+    $box
+}
+$face = New-WallChoice '字体' $presets.fonts $look.font 79
+$scheme = New-WallChoice '配色' $presets.palettes $look.palette 127
+$null = New-WallControl Label '字色' 495 181 72 28
+$ink = New-WallControl TextBox '#254257' 574 177 111 30
+if ($look.ink) { $ink.Text = $look.ink }
+$choose = New-WallControl Button '取色…' 692 175 95 33
+$preview = New-WallControl Label '' 495 232 292 66
+$preview.TextAlign = 'MiddleCenter'
+$swatches = @(0..2 | ForEach-Object { New-WallControl Label '' (508+92*$_) 305 82 30 })
+$hint = New-WallControl Label '' 495 348 300 40
+$publish = New-WallControl Button '仅保存外观并发布' 495 391 292 42
+$reset = New-WallControl Button '恢复默认外观' 495 449 292 35
+function Update-WallPreview {
+    $font = $presets.fonts[$face.SelectedIndex]
+    $preview.Text = '格子墙 · 书与电影'
+    $old = $preview.Font
+    $preview.Font = [Drawing.Font]::new($font.family[0],16)
+    if ($old -ne $form.Font) { $old.Dispose() }
+    $hint.Text = '色阶对应每天 1、2、3+ 部作品'
+    if ($font.name -eq '汇文明朝体') { $hint.Text = '网页按需加载，电脑缺字时预览会替代。' }
+    if ($ink.Text -match '^#[0-9a-f]{6}$') {
+        $preview.ForeColor = [Drawing.ColorTranslator]::FromHtml($ink.Text)
+    } else { $hint.Text = '请填写六位色值，如 #254257' }
+    foreach ($i in 0..2) {
+        $swatches[$i].BackColor = [Drawing.ColorTranslator]::FromHtml($presets.palettes[$scheme.SelectedIndex].colors[$i])
+    }
+}
+function Get-WallLook {
+    if ($ink.Text -notmatch '^#[0-9a-f]{6}$') { throw '请先修正字色。' }
+    [pscustomobject]@{font=$face.SelectedItem;palette=$scheme.SelectedItem;ink=$ink.Text}
+}
+$choose.Add_Click({
+    $dialog = [Windows.Forms.ColorDialog]::new()
+    $dialog.FullOpen = $true
+    $dialog.Color = $preview.ForeColor
+    if ($dialog.ShowDialog() -eq 'OK') { $ink.Text = '#{0:X6}' -f ($dialog.Color.ToArgb() -band 0xffffff) }
+    $dialog.Dispose()
+})
+$face.Add_SelectedIndexChanged({ Update-WallPreview })
+$scheme.Add_SelectedIndexChanged({ Update-WallPreview })
+$ink.Add_TextChanged({ Update-WallPreview })
+$reset.Add_Click({ $face.SelectedIndex=0; $scheme.SelectedIndex=0; $ink.Text='#254257' })
+Update-WallPreview
+$publish.Add_Click({
+    try {
+        Set-WallBusy $true
+        $data = Read-Wall
+        $selected = Get-WallLook
+        if ($data.look.font -eq $selected.font -and $data.look.palette -eq $selected.palette -and $data.look.ink -eq $selected.ink) {
+            $status.Text = '外观没有变化。'; return
+        }
+        $null = Write-Wall $data (Get-WallToday).ToString('yyyy-MM-dd')
+        $status.Text = '外观已推送，等待博客部署。'
+    } catch { $status.Text = $_.Exception.Message }
+    finally { Set-WallBusy $false }
+})
 if ($Check) {
+    Get-WallLook
     $null = Read-Wall
     "Form OK. Publish enabled = $($save.Enabled). Start = $($when.MinDate.ToString('yyyy-MM-dd'))"
 } else {
     [void]$form.ShowDialog()
 }
-$form.Dispose()
+if (!$Check) { $form.Dispose() }

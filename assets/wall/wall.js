@@ -6,6 +6,24 @@
     el.textContent = text;
     return el;
   };
+  const wall = document.querySelector(".diary");
+  const presets = JSON.parse(wall.dataset.presets);
+  const look = JSON.parse(wall.dataset.look);
+  const pick = (items, name) => items.find(item => item.name === name) || items[0];
+  const font = pick(presets.fonts, look.font);
+  if (font.name === "汇文明朝体") {
+    const sheet = document.createElement("link");
+    sheet.rel = "stylesheet";
+    sheet.href = "https://fontsapi.zeoseven.com/256/main/result.css";
+    document.head.append(sheet);
+  }
+  wall.style.fontFamily = font.family.join(", ");
+  pick(presets.palettes, look.palette).colors.forEach((color, i) =>
+    wall.style.setProperty("--cell" + (i + 1), color));
+  if (/^#[a-f0-9]{6}$/i.test(look.ink)) {
+    wall.style.setProperty("--chosen", look.ink);
+    wall.classList.add("custom-ink");
+  }
   const first = "2027-01-01";
   const today = new Intl.DateTimeFormat("sv-SE", {timeZone:"Asia/Shanghai"}).format(new Date());
   const stamp = iso => Date.parse(iso + "T00:00:00Z");
